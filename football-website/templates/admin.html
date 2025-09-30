@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="bi bi-speedometer2 me-2"></i> Admin Dashboard</h2>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 text-center h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">👥 Online Users</h6>
+                    <h2 class="fw-bold text-primary">{{ online_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 text-center h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">📊 Visitors Today</h6>
+                    <h2 class="fw-bold text-success">{{ visitors_today }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Match Form -->
+    <div class="card shadow-lg border-0 mb-5">
+        <div class="card-header bg-gradient bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Add New Match</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-fonts me-1"></i> Match Title</label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-trophy me-1"></i> League Name</label>
+                        <input type="text" name="league" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-image me-1"></i> League Logo</label>
+                        <input type="text" name="league_logo" class="form-control" placeholder="laliga.png or https://...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-clock me-1"></i> Start Time</label>
+                        <input type="datetime-local" name="start_time" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label"><i class="bi bi-code-slash me-1"></i> Iframe Embed Code</label>
+                        <textarea name="iframe" class="form-control" rows="3" placeholder="<iframe src='...'></iframe>" required></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-arrows-expand me-1"></i> Iframe Width</label>
+                        <input type="text" name="iframe_width" class="form-control" placeholder="100% or 800px">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-arrows-vertical me-1"></i> Iframe Height</label>
+                        <input type="text" name="iframe_height" class="form-control" placeholder="500px">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label"><i class="bi bi-aspect-ratio me-1"></i> Aspect Ratio (fallback)</label>
+                        <select name="aspect_ratio" class="form-select">
+                            <option value="16x9" selected>16:9</option>
+                            <option value="4x3">4:3</option>
+                            <option value="21x9">21:9</option>
+                            <option value="1x1">1:1</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-house me-1"></i> Home Team Logo</label>
+                        <input type="text" name="home_logo" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-flag me-1"></i> Away Team Logo</label>
+                        <input type="text" name="away_logo" class="form-control">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success w-100 mt-3">
+                    <i class="bi bi-check-circle"></i> Save Match
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Matches Table -->
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-gradient bg-dark text-white">
+            <h5 class="mb-0"><i class="bi bi-list-task"></i> Existing Matches</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle text-center mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Teams</th>
+                        <th>League</th>
+                        <th>Start Time</th>
+                        <th>Status</th>
+                        <th>Iframe Size</th>
+                        <th style="width:200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for match in matches %}
+                    <tr class="{% if match.status == 'live' %}table-danger{% endif %}">
+                        <td>
+                            {% if match.home_logo %}
+                                <img src="{{ match.home_logo if match.home_logo.startswith('http') else url_for('static', filename='logos/' ~ match.home_logo) }}" class="me-1" style="height:25px;">
+                            {% endif %}
+                            <span class="fw-bold">vs</span>
+                            {% if match.away_logo %}
+                                <img src="{{ match.away_logo if match.away_logo.startswith('http') else url_for('static', filename='logos/' ~ match.away_logo) }}" class="ms-1" style="height:25px;">
+                            {% endif %}
+                            <div class="small text-muted">{{ match.title }}</div>
+                        </td>
+                        <td>
+                            {% if match.league_logo %}
+                                <img src="{{ match.league_logo if match.league_logo.startswith('http') else url_for('static', filename='logos/' ~ match.league_logo) }}" style="height:20px;" class="me-1">
+                            {% endif %}
+                            {{ match.league or "-" }}
+                        </td>
+                        <td>
+                            {% if match.start_time %}
+                                {{ match.start_time.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>
+                            {% if match.status == 'live' %}
+                                <span class="badge bg-danger">LIVE</span>
+                            {% elif match.status == 'finished' %}
+                                <span class="badge bg-success">Finished</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Upcoming</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if match.iframe_width and match.iframe_height %}
+                                {{ match.iframe_width }} × {{ match.iframe_height }}
+                            {% else %}
+                                Ratio: {{ match.aspect_ratio or '16x9' }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('watch_match', match_id=match.id) }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('edit_match', match_id=match.id) }}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ match.id }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Delete Confirmation Modal -->
+                    <div class="modal fade" id="deleteModal{{ match.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header bg-danger text-white">
+                                    <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i> Confirm Delete</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    Are you sure you want to delete <b>{{ match.title }}</b>?
+                                </div>
+                                <div class="modal-footer">
+                                    <form method="POST" action="{{ url_for('delete_match', match_id=match.id) }}">
+                                        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                    </form>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

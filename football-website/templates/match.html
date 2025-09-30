@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+
+    <!-- Match Header -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">{{ match.title }}</h2>
+        <p class="text-muted fs-6">{{ match.league or "Friendly Match" }}</p>
+
+        {% if match.start_time %}
+        <small class="text-secondary">
+            {{ match.start_time.strftime('%b %d, %Y %H:%M') }}
+        </small>
+        {% endif %}
+
+        {% if match.status == "live" %}
+        <span class="badge bg-danger ms-2">LIVE</span>
+        {% endif %}
+    </div>
+
+    <!-- Match Video -->
+    <div class="ratio ratio-16x9 shadow rounded mb-4">
+        <iframe src="{{ match.iframe }}" 
+                title="{{ match.title }}" 
+                frameborder="0" 
+                allowfullscreen 
+                class="rounded"></iframe>
+    </div>
+
+    <!-- Match Logos -->
+    {% if match.home_logo or match.away_logo %}
+    <div class="d-flex justify-content-center align-items-center gap-3 mb-4 flex-wrap">
+        {% if match.home_logo %}
+            {% if match.home_logo.startswith('http') %}
+                <img src="{{ match.home_logo }}" alt="Home Logo" class="img-fluid" style="max-height:80px;">
+            {% else %}
+                <img src="{{ url_for('static', filename='logos/' ~ match.home_logo) }}" alt="Home Logo" class="img-fluid" style="max-height:80px;">
+            {% endif %}
+        {% endif %}
+
+        <span class="fw-bold fs-5">VS</span>
+
+        {% if match.away_logo %}
+            {% if match.away_logo.startswith('http') %}
+                <img src="{{ match.away_logo }}" alt="Away Logo" class="img-fluid" style="max-height:80px;">
+            {% else %}
+                <img src="{{ url_for('static', filename='logos/' ~ match.away_logo) }}" alt="Away Logo" class="img-fluid" style="max-height:80px;">
+            {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Back Button -->
+    <div class="text-center">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+            ⬅ Back to Matches
+        </a>
+    </div>
+
+</div>
+{% endblock %}

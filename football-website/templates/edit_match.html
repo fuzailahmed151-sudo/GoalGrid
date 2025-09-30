@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="bi bi-pencil-square me-2"></i> Edit Match</h2>
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Admin
+        </a>
+    </div>
+
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-gradient bg-warning text-dark">
+            <h5 class="mb-0"><i class="bi bi-gear-fill me-2"></i> Update Match Details</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+
+                <!-- Title & League -->
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-fonts me-1"></i> Match Title</label>
+                    <input type="text" name="title" class="form-control" value="{{ match.title }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-trophy me-1"></i> League</label>
+                    <input type="text" name="league" class="form-control" value="{{ match.league }}">
+                </div>
+
+                <!-- League Logo -->
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-image me-1"></i> League Logo</label>
+                    <input type="text" name="league_logo" class="form-control" value="{{ match.league_logo }}" placeholder="laliga.png or https://...">
+                    {% if match.league_logo %}
+                        <div class="mt-2">
+                            <img src="{{ match.league_logo if match.league_logo.startswith('http') else url_for('static', filename='logos/' ~ match.league_logo) }}" class="img-thumbnail" style="height:40px;">
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Start Time -->
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-clock me-1"></i> Start Time</label>
+                    <input type="datetime-local" name="start_time" class="form-control"
+                           value="{{ match.start_time.strftime('%Y-%m-%dT%H:%M') if match.start_time }}">
+                </div>
+
+                <!-- Iframe Embed -->
+                <div class="col-12">
+                    <label class="form-label"><i class="bi bi-code-slash me-1"></i> Iframe Embed Code</label>
+                    <textarea name="iframe" class="form-control" rows="3" required>{{ match.iframe }}</textarea>
+                    {% if match.iframe %}
+                        <div class="mt-3 border rounded p-2 bg-light">
+                            <small class="text-muted">Preview:</small>
+                            <div style="width: 100%; height: 400px; margin:auto;">
+    {{ match.iframe|safe }}
+</div>
+
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Iframe Settings -->
+                <div class="col-md-4">
+                    <label class="form-label"><i class="bi bi-aspect-ratio me-1"></i> Aspect Ratio</label>
+                    <select name="aspect_ratio" class="form-select">
+                        <option value="16x9" {% if match.aspect_ratio == '16x9' %}selected{% endif %}>16:9</option>
+                        <option value="4x3" {% if match.aspect_ratio == '4x3' %}selected{% endif %}>4:3</option>
+                        <option value="1x1" {% if match.aspect_ratio == '1x1' %}selected{% endif %}>1:1</option>
+                        <option value="21x9" {% if match.aspect_ratio == '21x9' %}selected{% endif %}>21:9</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label"><i class="bi bi-arrows-expand me-1"></i> Width</label>
+                    <input type="text" name="iframe_width" class="form-control" value="{{ match.iframe_width or '' }}" placeholder="e.g. 100% or 800px">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label"><i class="bi bi-arrows-vertical me-1"></i> Height</label>
+                    <input type="text" name="iframe_height" class="form-control" value="{{ match.iframe_height or '' }}" placeholder="e.g. 500px">
+                </div>
+
+                <!-- Team Logos -->
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-house me-1"></i> Home Team Logo</label>
+                    <input type="text" name="home_logo" class="form-control" value="{{ match.home_logo }}">
+                    {% if match.home_logo %}
+                        <div class="mt-2">
+                            <img src="{{ match.home_logo if match.home_logo.startswith('http') else url_for('static', filename='logos/' ~ match.home_logo) }}" class="img-thumbnail" style="height:40px;">
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-flag me-1"></i> Away Team Logo</label>
+                    <input type="text" name="away_logo" class="form-control" value="{{ match.away_logo }}">
+                    {% if match.away_logo %}
+                        <div class="mt-2">
+                            <img src="{{ match.away_logo if match.away_logo.startswith('http') else url_for('static', filename='logos/' ~ match.away_logo) }}" class="img-thumbnail" style="height:40px;">
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Save Button -->
+                <div class="col-12">
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-check2-circle"></i> Save Changes
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
